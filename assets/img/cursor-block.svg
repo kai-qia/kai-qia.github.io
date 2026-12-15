@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="20" viewBox="0 0 12 20" shape-rendering="crispEdges">
+  <!-- normal cursor: a solid terminal block, blue like the blinking cursor in the terminal -->
+  <rect x="0" y="0" width="12" height="20" fill="#000"/>
+  <rect x="1" y="1" width="10" height="18" fill="#5b82f2"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="20" viewBox="0 0 12 20" shape-rendering="crispEdges">
+  <!-- cursor over links and buttons: the same block, in pink -->
+  <rect x="0" y="0" width="12" height="20" fill="#000"/>
+  <rect x="1" y="1" width="10" height="18" fill="#f292d8"/>
+</svg>
