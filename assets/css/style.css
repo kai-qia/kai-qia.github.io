@@ -1,32 +1,225 @@
+/* ============================================================
+   YOUR GRAPHICS: change these three lines when your files are ready
+   --photo  : the background image (shows on top, and through the bottom spiral)
+   --spiral : your spiral drawing, on a TRANSPARENT background.
+              Its colour doesn't matter; only its shape is used.
+   ============================================================ */
+:root {
+  --photo: url("../img/background.jpg");
+  --spiral: url("../img/spiral-placeholder.svg");
+
+  --name-font: "Gaegu", cursive;
+  --name-weight: 700;
+
+  --paper: var(--fill); /* bottom "paper" sections: same cream as the name */
+  --fill: #f8f3e3; /* name + top spiral: the cloud cream (#f3ebd1) made a bit lighter */
+  --crayon-red: #da4f4d; /* the bright red crayon on the fish: name + spiral outlines (also in index.html) */
+  --ink: #1e1e1e;
+  /* shown while the photo loads, or if it is missing */
+  --photo-fallback: linear-gradient(160deg, #7f8f6a 0%, #c9cfc0 45%, #e7b8bf 70%, #f2f0ec 100%);
+}
+
+/* ============================================================
+   SCREEN SIZES: each block below sets the sizes for one kind of screen.
+   Change a number, save, refresh. Test in the browser with F12 then Ctrl+Shift+M.
+
+   --spiral-size : how big the spiral is (vw = % of screen width, vh = % of height)
+   --spiral-x    : how far across the screen its centre is (50% = middle).
+                   The bottom spiral mirrors it automatically (66% -> 34%).
+   --spiral-y    : how far down the top section its centre is (50% = middle)
+   --name-size   : size of your name
+   --name-width  : how wide your name is allowed to get before wrapping
+   --name-place  : where your name sits vertically: flex-start (top), center, or flex-end (bottom)
+   --name-side   : where your name sits sideways: flex-start (left) or center
+   --photo-pos   : which part of the picture shows (0% = left edge, 50% = middle, 100% = right edge)
+   --photo-size  : how zoomed in the picture is (cover = just fills the screen)
+   --panel-height: how tall the picture section (and the bottom spiral section) is
+
+   To change WHEN the layout switches, edit the px number in the @media lines.
+   ============================================================ */
+
+/* DESKTOP / LAPTOP (wider than 1024px) */
+:root {
+  --spiral-size: min(88vh, 66vw);
+  --spiral-x: 66%;
+  --spiral-y: 50%;
+  --name-size: clamp(3rem, 8vw, 7rem);
+  --name-width: 42vw;
+  --name-place: center;
+  --name-side: flex-start;
+  --photo-pos: center;
+  --photo-size: cover;
+  --panel-height: 100vh;
+}
+
+/* IPAD / TABLET (601px to 1024px wide) */
+@media (max-width: 1024px) {
+  :root {
+    --spiral-size: min(68vh, 58vw);
+    --spiral-x: 70%;
+    --spiral-y: 50%;
+    --name-size: 8vw;
+    --name-width: 38vw;
+    --name-place: center;
+  }
+}
+
+/* IPHONE / PHONE (600px wide or less): name centred at the top, spiral centred below it */
+@media (max-width: 600px) {
+  :root {
+    --spiral-size: min(85vw, 55vh);
+    --spiral-x: 50%;
+    /* spiral sits just below your name: name's top space + name + gap + half the spiral.
+       Change --name-gap for more/less space between them. */
+    --name-gap: 2.5vh;
+    --spiral-y: calc(10vh + var(--name-size) + var(--name-gap) + var(--spiral-size) / 2);
+    --name-size: clamp(2.2rem, 11vw, 4rem);
+    --name-width: none;
+    --name-place: flex-start;
+    --name-side: center;
+    --name-text-align: center;
+    /* show the left side of the picture (moon, star, fish) and leave out the cats in the boat */
+    --photo-pos: 0% 25%;
+    --photo-size: 320% auto;
+    /* shorter picture section on phones, so your name sits closer to the spiral */
+    --panel-height: max(66vh, calc(10vh + var(--name-size) + var(--name-gap) + var(--spiral-size) + 6vh));
+  }
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
 }
 
 body {
-  font-family: system-ui, sans-serif;
-  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Courier New", Courier, monospace;
+  overflow-x: hidden;
+}
+
+/* ---------- panels ---------- */
+.panel {
+  position: relative;
+  min-height: var(--panel-height);
+  overflow: hidden;
+}
+
+.panel--photo {
+  background: var(--photo) var(--photo-pos) / var(--photo-size) no-repeat, var(--photo-fallback);
   display: flex;
   flex-direction: column;
+  justify-content: var(--name-place);
+  align-items: var(--name-side);
+  padding: 10vh 6vw;
 }
 
-.hero {
-  flex: 1;
-  display: grid;
-  place-items: center;
+.panel--paper {
+  background: var(--paper);
 }
 
-h1 {
-  font-size: clamp(2.5rem, 8vw, 6rem);
+/* ---------- spirals ---------- */
+.spiral {
+  position: absolute;
+  left: var(--spiral-x);
+  top: 50%;  /* the top section overrides this with --spiral-y */
+  width: var(--spiral-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--spin, 0deg));
+  will-change: transform;
 }
 
+/* top: spiral painted in cream over the photo, drawn in crayon
+   with a red outline (the #crayon-outline filter in index.html) */
+.spiral--paint {
+  top: var(--spiral-y);
+  filter: url(#crayon-outline);
+}
+.spiral-ink {
+  position: absolute;
+  inset: 0;
+  background: var(--fill);
+  -webkit-mask: var(--spiral) center / contain no-repeat;
+  mask: var(--spiral) center / contain no-repeat;
+}
+
+/* bottom: spiral is a hole showing the photo, mirrored to the other side.
+   The photo inside is sized and placed exactly like the top section's
+   (main.js lines it up), and spins the opposite way, so only the hole turns. */
+.spiral--window {
+  left: calc(100% - var(--spiral-x));
+}
+/* the hole itself, cut in the spiral's shape */
+.spiral-hole {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: var(--spiral) center / contain no-repeat;
+  mask: var(--spiral) center / contain no-repeat;
+}
+/* red crayon line around the hole (the #crayon-edge filter in index.html) */
+.spiral-edge {
+  position: absolute;
+  inset: 0;
+  filter: url(#crayon-edge);
+}
+.spiral-edge-ink {
+  position: absolute;
+  inset: 0;
+  background: var(--crayon-red);
+  -webkit-mask: var(--spiral) center / contain no-repeat;
+  mask: var(--spiral) center / contain no-repeat;
+}
+.spiral-photo {
+  position: absolute;
+  background: var(--photo) var(--photo-pos) / var(--photo-size) no-repeat, var(--photo-fallback);
+  transform: rotate(calc(var(--spin, 0deg) * -1));
+}
+
+/* ---------- words ---------- */
+.words {
+  padding: 2.5rem 1.5rem;
+  font-size: clamp(0.8rem, 1.6vw, 1rem);
+  line-height: 1.15;
+  font-style: italic;
+}
+.words p { margin: 0.35rem 0; }
+.words .left { text-align: left; }
+.words .center { text-align: center; }
+.words .right { text-align: right; }
+.words .spread {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ---------- name ---------- */
+.name {
+  position: relative; /* sits above the spiral */
+  color: var(--fill);
+  max-width: var(--name-width);
+  font-family: var(--name-font);
+  font-size: var(--name-size);
+  font-weight: var(--name-weight);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: var(--name-text-align, left);
+  /* crayon outline: drawn behind the fill, so only half the stroke shows.
+     6px here = 3px visible, same as the spirals (radius="3" in index.html) */
+  -webkit-text-stroke: 6px var(--crayon-red);
+  paint-order: stroke fill;
+  filter: url(#crayon);
+}
+
+/* ---------- footer ---------- */
 footer {
   display: flex;
   justify-content: center;
   gap: 1.5rem;
   padding: 2rem;
 }
+footer a { color: inherit; }
 
-footer a {
-  color: inherit;
+/* people who turn off motion in their OS settings get still spirals */
+@media (prefers-reduced-motion: reduce) {
+  .spiral { --spin: 0deg !important; }
 }
